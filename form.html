@@ -1,0 +1,310 @@
+﻿<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selfie with Rohida — Van Vibhag</title>
+<style>
+  :root{
+    --forest:#1F4D3B;
+    --forest-dark:#123526;
+    --sand:#F2E9D8;
+    --sand-deep:#E4D5B7;
+    --rohida:#E2632A;
+    --rohida-deep:#C24E1C;
+    --ink:#20241F;
+    --ok:#2E7D4F;
+    --err:#C24E1C;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:linear-gradient(180deg,var(--forest) 0%,var(--forest-dark) 260px,var(--sand) 260px);
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  header{
+    padding:32px 20px 24px;
+    text-align:center;
+    color:var(--sand);
+  }
+  header .eyebrow{
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--sand-deep);
+    margin-bottom:8px;
+  }
+  header h1{
+    font-size:28px;
+    margin:0 0 6px;
+    font-weight:800;
+    letter-spacing:-.01em;
+  }
+  header h1 span{color:var(--rohida);}
+  header p{
+    margin:0;
+    font-size:14px;
+    color:#D8CDB0;
+    max-width:340px;
+    margin:0 auto;
+  }
+  .card{
+    max-width:480px;
+    margin:0 auto;
+    background:#fff;
+    border-radius:18px;
+    box-shadow:0 12px 30px rgba(18,53,38,.18);
+    padding:22px 20px 26px;
+    position:relative;
+    top:-30px;
+  }
+  .field{margin-bottom:16px;}
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:700;
+    color:var(--forest-dark);
+    margin-bottom:6px;
+  }
+  input[type=text], input[type=tel], select{
+    width:100%;
+    padding:12px 13px;
+    border-radius:10px;
+    border:1.5px solid #DDD3BC;
+    background:var(--sand);
+    font-size:15px;
+    color:var(--ink);
+  }
+  input:focus, select:focus{
+    outline:2px solid var(--rohida);
+    outline-offset:1px;
+    border-color:var(--rohida);
+  }
+  .photo-box{
+    border:2px dashed var(--sand-deep);
+    border-radius:14px;
+    padding:16px;
+    text-align:center;
+    background:var(--sand);
+  }
+  .photo-box img{
+    max-width:100%;
+    border-radius:10px;
+    margin-top:10px;
+    display:none;
+  }
+  .btn{
+    display:inline-block;
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .btn-camera{
+    background:var(--forest);
+    color:#fff;
+  }
+  .consent{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    background:var(--sand);
+    border-radius:10px;
+    padding:12px;
+    font-size:13px;
+    line-height:1.4;
+  }
+  .consent input{margin-top:2px;}
+  .submit{
+    width:100%;
+    padding:15px;
+    border-radius:12px;
+    border:none;
+    background:var(--rohida);
+    color:#fff;
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:.01em;
+    cursor:pointer;
+    margin-top:6px;
+  }
+  .submit:disabled{background:#D8B9A2; cursor:not-allowed;}
+  .spinner{
+    display:none;
+    width:16px; height:16px;
+    border:2.5px solid rgba(255,255,255,.5);
+    border-top-color:#fff;
+    border-radius:50%;
+    animation:spin .7s linear infinite;
+    margin-right:8px;
+    vertical-align:-3px;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .msg{
+    text-align:center;
+    padding:40px 20px;
+    display:none;
+  }
+  .msg.show{display:block;}
+  .msg h2{color:var(--forest-dark); margin-bottom:8px;}
+  .msg p{color:#6B6350; font-size:14px;}
+  .err-text{color:var(--err); font-size:12px; margin-top:4px; display:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Rajasthan Van Vibhag</div>
+  <h1>Selfie with <span>Rohida</span></h1>
+  <p>Apna naam roshan karein — Rohida ke saath selfie khinchiye aur campaign ka hissa baniye</p>
+</header>
+
+<div class="card">
+  <form id="rohidaForm">
+
+    <div class="field">
+      <label for="name">Participant Name</label>
+      <input type="text" id="name" required placeholder="Apna poora naam likhein">
+    </div>
+
+    <div class="field">
+      <label for="mobile">Mobile Number</label>
+      <input type="tel" id="mobile" required maxlength="10" pattern="[0-9]{10}" placeholder="10 ank ka mobile number">
+      <div class="err-text" id="mobileErr">Sahi 10 ank ka mobile number daalein</div>
+    </div>
+
+    <div class="field">
+      <label for="address">Address / Village</label>
+      <input type="text" id="address" required placeholder="Gaon / Address">
+    </div>
+
+    <div class="field">
+      <label for="tehsil">Tehsil</label>
+      <input type="text" id="tehsil" required placeholder="Tehsil ka naam">
+    </div>
+
+    <div class="field">
+      <label for="district">District</label>
+      <input type="text" id="district" required placeholder="Jila ka naam">
+    </div>
+
+    <div class="field">
+      <label>Selfie with Rohida</label>
+      <div class="photo-box">
+        <input type="file" id="photo" accept="image/*" capture="environment" style="display:none">
+        <button type="button" class="btn btn-camera" id="captureBtn">📷 Photo Khichein / Upload Karein</button>
+        <img id="photoPreview">
+      </div>
+      <div class="err-text" id="photoErr">Photo lena zaroori hai</div>
+    </div>
+
+    <div class="field">
+      <div class="consent">
+        <input type="checkbox" id="consent" required>
+        <label for="consent" style="margin:0; font-weight:400;">
+          Main sahmat hoon ki yeh photograph Van Vibhag dwara campaign / prachar-prasar (social media, poster, publicity) ke liye upyog ki ja sakti hai.
+        </label>
+      </div>
+    </div>
+
+    <button type="submit" class="submit" id="submitBtn"><span class="spinner" id="submitSpinner"></span><span id="submitLabel">Submit Karein</span></button>
+  </form>
+
+  <div class="msg" id="successMsg">
+    <h2>🌳 Dhanyavaad!</h2>
+    <p>Aapki selfie safaltapoorvak submit ho gayi hai. Van Vibhag ki taraf se dhanyavaad!</p>
+  </div>
+</div>
+
+<script>
+  // ⚠️ IMPORTANT: Paste your Apps Script Web App URL here after deployment
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzU9BCWrPCdlCTcXaSA5fUM2vnNr98X9n9EwcJ3JAMvqI3s135yEWRhaRj_a_BRWw8I/exec";
+
+  const form = document.getElementById('rohidaForm');
+  const captureBtn = document.getElementById('captureBtn');
+  const photoInput = document.getElementById('photo');
+  const photoPreview = document.getElementById('photoPreview');
+  const submitBtn = document.getElementById('submitBtn');
+
+  let photoBase64 = null;
+
+  captureBtn.addEventListener('click', () => photoInput.click());
+
+  photoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX_DIM = 1000;
+        let w = img.width, h = img.height;
+        if (w > h && w > MAX_DIM) { h = Math.round(h * MAX_DIM / w); w = MAX_DIM; }
+        else if (h > MAX_DIM) { w = Math.round(w * MAX_DIM / h); h = MAX_DIM; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        photoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+        photoPreview.src = photoBase64;
+        photoPreview.style.display = 'block';
+        document.getElementById('photoErr').style.display = 'none';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const mobile = document.getElementById('mobile').value.trim();
+    if (!/^[0-9]{10}$/.test(mobile)) {
+      document.getElementById('mobileErr').style.display = 'block';
+      return;
+    }
+    document.getElementById('mobileErr').style.display = 'none';
+
+    if (!photoBase64) {
+      document.getElementById('photoErr').style.display = 'block';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    document.getElementById('submitSpinner').style.display = 'inline-block';
+    document.getElementById('submitLabel').textContent = "Submit ho raha hai...";
+
+    const payload = {
+      name: document.getElementById('name').value.trim(),
+      mobile: mobile,
+      address: document.getElementById('address').value.trim(),
+      tehsil: document.getElementById('tehsil').value.trim(),
+      district: document.getElementById('district').value.trim(),
+      photo: photoBase64,
+      consent: document.getElementById('consent').checked
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      form.style.display = 'none';
+      document.getElementById('successMsg').classList.add('show');
+    } catch (err) {
+      submitBtn.disabled = false;
+      document.getElementById('submitSpinner').style.display = 'none';
+      document.getElementById('submitLabel').textContent = "Submit Karein";
+      alert("Submit karne me error aayi. Dobara koshish karein.");
+    }
+  });
+</script>
+
+</body>
+</html>
