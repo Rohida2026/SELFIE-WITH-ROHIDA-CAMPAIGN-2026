@@ -186,9 +186,9 @@
 <body>
 
 <header>
-  <div class="eyebrow">Rajasthan Van Vibhag</div>
+  <div class="eyebrow">Deputy Conservator of Forest, Forest Department, Rajasthan</div>
   <h1>Selfie with <span>Rohida</span></h1>
-  <p>Apna naam roshan karein — Rohida ke saath selfie khinchiye aur campaign ka hissa baniye</p>
+  <p>Rohida ke saath selfie khinchiye aur campaign ka hissa baniye</p>
 </header>
 
 <div class="card">
@@ -202,12 +202,12 @@
     <div class="field">
       <label for="mobile">Mobile Number</label>
       <input type="tel" id="mobile" required maxlength="10" pattern="[0-9]{10}" placeholder="10 ank ka mobile number">
-      <div class="err-text" id="mobileErr">Sahi 10 ank ka mobile number daalein</div>
+      <div class="err-text" id="mobileErr">Sahi 10 digit ka mobile number daalein</div>
     </div>
 
     <div class="field">
-      <label for="address">Address / Village</label>
-      <input type="text" id="address" required placeholder="Gaon / Address">
+      <label for="address">Village</label>
+      <input type="text" id="address" required placeholder="Village">
     </div>
 
     <div class="field">
@@ -267,28 +267,59 @@
 
   captureBtn.addEventListener('click', () => photoInput.click());
 
-  photoInput.addEventListener('change', (e) => {
+  photoInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const MAX_DIM = 1000;
+
+    const MAX_DIM = 1000;
+    document.getElementById('photoErr').style.display = 'none';
+
+    try {
+      if (window.createImageBitmap) {
+        // Native decode + downscale directly from the file — far lighter on memory
+        // than reading the full-resolution photo into a base64 string first.
+        let bitmap;
+        try {
+          bitmap = await createImageBitmap(file, { resizeWidth: MAX_DIM, resizeQuality: 'medium' });
+        } catch (bmErr) {
+          bitmap = await createImageBitmap(file);
+        }
+        const canvas = document.createElement('canvas');
+        let w = bitmap.width, h = bitmap.height;
+        if (w > MAX_DIM || h > MAX_DIM) {
+          if (w >= h) { h = Math.round(h * MAX_DIM / w); w = MAX_DIM; }
+          else { w = Math.round(w * MAX_DIM / h); h = MAX_DIM; }
+        }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+        if (bitmap.close) bitmap.close();
+        photoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+      } else {
+        // Fallback: object URL instead of FileReader base64 (still avoids the heavy step)
+        const objUrl = URL.createObjectURL(file);
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = objUrl;
+        });
         let w = img.width, h = img.height;
-        if (w > h && w > MAX_DIM) { h = Math.round(h * MAX_DIM / w); w = MAX_DIM; }
-        else if (h > MAX_DIM) { w = Math.round(w * MAX_DIM / h); h = MAX_DIM; }
+        if (w > MAX_DIM || h > MAX_DIM) {
+          if (w >= h) { h = Math.round(h * MAX_DIM / w); w = MAX_DIM; }
+          else { w = Math.round(w * MAX_DIM / h); h = MAX_DIM; }
+        }
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        photoBase64 = canvas.toDataURL('image/jpeg', 0.75);
-        photoPreview.src = photoBase64;
-        photoPreview.style.display = 'block';
-        document.getElementById('photoErr').style.display = 'none';
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
+        URL.revokeObjectURL(objUrl);
+        photoBase64 = canvas.toDataURL('image/jpeg', 0.7);
+      }
+
+      photoPreview.src = photoBase64;
+      photoPreview.style.display = 'block';
+    } catch (err) {
+      alert('Photo process karne me error aayi. Kripya dobara koshish karein — agar dobara ho to camera settings me photo quality/resolution thodi kam kar dein.');
+    }
   });
 
   async function generateCertificate(name, photoDataUrl) {
@@ -451,11 +482,15 @@
     };
 
     try {
-      await fetch(SCRIPT_URL, {
+      const res = await fetch(SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
+      if (!res.ok) throw new Error('Server error: ' + res.status);
+      const resultJson = await res.json();
+      if (resultJson.result !== 'success') throw new Error(resultJson.message || 'Unknown error');
+
       form.style.display = 'none';
       document.getElementById('successMsg').classList.add('show');
 
