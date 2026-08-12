@@ -1,9 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Selfie with Rohida — Van Vibhag</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --forest:#1F4D3B;
@@ -154,6 +156,30 @@
   .msg.show{display:block;}
   .msg h2{color:var(--forest-dark); margin-bottom:8px;}
   .msg p{color:#6B6350; font-size:14px;}
+  .cert-wrap{margin-top:18px;}
+  .cert-wrap img{
+    width:100%;
+    border-radius:10px;
+    box-shadow:0 8px 24px rgba(18,53,38,.18);
+    display:none;
+  }
+  .cert-loading{
+    font-size:13px;
+    color:#8A8168;
+    margin-top:10px;
+  }
+  .cert-download{
+    display:block;
+    text-decoration:none;
+    text-align:center;
+    margin-top:14px;
+    padding:14px;
+    border-radius:12px;
+    background:var(--rohida);
+    color:#fff;
+    font-weight:800;
+    font-size:15px;
+  }
   .err-text{color:var(--err); font-size:12px; margin-top:4px; display:none;}
 </style>
 </head>
@@ -219,12 +245,17 @@
   <div class="msg" id="successMsg">
     <h2>🌳 Dhanyavaad!</h2>
     <p>Aapki selfie safaltapoorvak submit ho gayi hai. Van Vibhag ki taraf se dhanyavaad!</p>
+    <div class="cert-wrap">
+      <div class="cert-loading" id="certLoading">Aapka certificate taiyar ho raha hai...</div>
+      <img id="certPreview" alt="Certificate of Participation">
+      <a id="certDownload" class="cert-download" download="Selfie-with-Rohida-Certificate.png" style="display:none;">⬇️ Certificate Download Karein</a>
+    </div>
   </div>
 </div>
 
 <script>
   // ⚠️ IMPORTANT: Paste your Apps Script Web App URL here after deployment
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzU9BCWrPCdlCTcXaSA5fUM2vnNr98X9n9EwcJ3JAMvqI3s135yEWRhaRj_a_BRWw8I/exec";
+  const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
 
   const form = document.getElementById('rohidaForm');
   const captureBtn = document.getElementById('captureBtn');
@@ -259,6 +290,136 @@
     };
     reader.readAsDataURL(file);
   });
+
+  async function generateCertificate(name, photoDataUrl) {
+    await document.fonts.load('800 54px "Playfair Display"');
+    await document.fonts.load('700 44px "Playfair Display"');
+
+    const W = 1600, H = 1131;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // background
+    ctx.fillStyle = '#F2E9D8';
+    ctx.fillRect(0, 0, W, H);
+
+    // borders
+    ctx.strokeStyle = '#1F4D3B';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+    ctx.strokeStyle = '#E2632A';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(46, 46, W - 92, H - 92);
+
+    ctx.textAlign = 'center';
+
+    // header
+    ctx.fillStyle = '#1F4D3B';
+    ctx.font = '600 22px "Segoe UI", sans-serif';
+    ctx.fillText('राजस्थान वन विभाग · RAJASTHAN FOREST DEPARTMENT', W / 2, 105);
+    ctx.fillStyle = '#4B4432';
+    ctx.font = '700 16px "Segoe UI", sans-serif';
+    ctx.fillText('OFFICE OF THE DEPUTY CONSERVATOR OF FOREST, BIKANER', W / 2, 132);
+
+    // title
+    ctx.fillStyle = '#123526';
+    ctx.font = '800 54px "Playfair Display", serif';
+    ctx.fillText('Certificate of Participation', W / 2, 212);
+
+    ctx.fillStyle = '#E2632A';
+    ctx.font = '700 20px "Segoe UI", sans-serif';
+    ctx.fillText('SELFIE WITH ROHIDA 2026', W / 2, 250);
+
+    ctx.strokeStyle = '#E2632A';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 90, 270);
+    ctx.lineTo(W / 2 + 90, 270);
+    ctx.stroke();
+
+    // photo (circular frame)
+    const img = new Image();
+    await new Promise((resolve) => {
+      img.onload = resolve;
+      img.onerror = resolve;
+      img.src = photoDataUrl;
+    });
+    const cx = W / 2, cy = 430, r = 130;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    if (img.width) {
+      const scale = Math.max((r * 2) / img.width, (r * 2) / img.height);
+      const dw = img.width * scale, dh = img.height * scale;
+      ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#E2632A';
+    ctx.stroke();
+
+    // body text
+    ctx.fillStyle = '#4B4432';
+    ctx.font = '400 22px "Segoe UI", sans-serif';
+    ctx.fillText('This is to certify that', W / 2, 610);
+
+    ctx.fillStyle = '#123526';
+    ctx.font = '700 44px "Playfair Display", serif';
+    ctx.fillText(name || 'Participant', W / 2, 665);
+
+    ctx.fillStyle = '#4B4432';
+    ctx.font = '400 20px "Segoe UI", sans-serif';
+    wrapText(
+      ctx,
+      'has participated in the "Selfie with Rohida 2026" campaign, contributing to awareness and conservation of the Rohida tree in the Bikaner region.',
+      W / 2, 710, 1050, 30
+    );
+
+    // date
+    const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+    ctx.fillStyle = '#1F4D3B';
+    ctx.font = '600 18px "Segoe UI", sans-serif';
+    ctx.fillText('Date: ' + dateStr, W / 2, 900);
+
+    // signature line
+    ctx.strokeStyle = '#8A8168';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 140, 995);
+    ctx.lineTo(W / 2 + 140, 995);
+    ctx.stroke();
+    ctx.fillStyle = '#4B4432';
+    ctx.font = '600 16px "Segoe UI", sans-serif';
+    ctx.fillText('Deputy Conservator of Forest, Bikaner', W / 2, 1020);
+
+    ctx.fillStyle = '#E2632A';
+    ctx.font = '700 14px "Segoe UI", sans-serif';
+    ctx.fillText('#SelfieWithRohida2026', W / 2, 1075);
+
+    return canvas.toDataURL('image/png');
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let curY = y;
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+        ctx.fillText(line, x, curY);
+        line = words[n] + ' ';
+        curY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    ctx.fillText(line, x, curY);
+  }
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -297,6 +458,15 @@
       });
       form.style.display = 'none';
       document.getElementById('successMsg').classList.add('show');
+
+      const certUrl = await generateCertificate(payload.name, photoBase64);
+      const certImg = document.getElementById('certPreview');
+      const certLink = document.getElementById('certDownload');
+      certImg.src = certUrl;
+      certImg.style.display = 'block';
+      certLink.href = certUrl;
+      certLink.style.display = 'block';
+      document.getElementById('certLoading').style.display = 'none';
     } catch (err) {
       submitBtn.disabled = false;
       document.getElementById('submitSpinner').style.display = 'none';
